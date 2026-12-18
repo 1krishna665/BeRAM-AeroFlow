@@ -1,4 +1,10 @@
+
+const storeRoutes = require("./routes/storeRoutes");
 const authRoutes = require("./routes/authRoutes");
+const customerRoutes = require("./routes/customerRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const riderRoutes = require("./routes/riderRoutes");
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -10,8 +16,22 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+// Store routes
+app.use("/api/stores", storeRoutes);
+
+// Customer routes
+app.use("/api/customers", customerRoutes);
+
+// Order routes
+app.use("/api/orders", orderRoutes);
+
+// Rider routes
+app.use("/api/riders", riderRoutes);
+
 // Welcome route
 app.get("/", (req, res) => {
     res.json({
