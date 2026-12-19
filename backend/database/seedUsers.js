@@ -33,11 +33,24 @@ const seedUsers = async () => {
 
         console.log("Admin account created/updated.");
 
-        // Create 10 demo Rider accounts
+        // Different names for 10 demo riders
+        const riders = [
+            "Amit Patil",
+            "Rahul Sharma",
+            "Sagar Deshmukh",
+            "Akash Verma",
+            "Rohit Joshi",
+            "Kunal Thakur",
+            "Aditya Kulkarni",
+            "Nikhil Pawar",
+            "Omkar Shinde",
+            "Pranav More"
+        ];
+
         const riderPassword = await bcrypt.hash("Rider@123", 10);
 
-        for (let i = 1; i <= 10; i++) {
-            const number = String(i).padStart(2, "0");
+        for (let i = 0; i < riders.length; i++) {
+            const number = String(i + 1).padStart(2, "0");
 
             await client.query(
                 `INSERT INTO users (name, email, password_hash, role, is_available)
@@ -49,7 +62,7 @@ const seedUsers = async () => {
                     role = EXCLUDED.role,
                     is_available = EXCLUDED.is_available`,
                 [
-                    `Rider ${i}`,
+                    riders[i],
                     `rider${number}@beram.com`,
                     riderPassword,
                     "rider",
