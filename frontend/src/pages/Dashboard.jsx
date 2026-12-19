@@ -10,7 +10,8 @@ import {
   LogOut,
   RefreshCw,
   PlusCircle,
-  CheckCircle
+  CheckCircle,
+  MapPin
 } from "lucide-react";
 import api from "../services/api";
 
@@ -26,20 +27,32 @@ function Dashboard() {
   const [success, setSuccess] = useState("");
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const isAdmin = user.role === "admin";
+  const isRider = user.role === "rider";
 
   const fetchDashboardData = async () => {
     try {
       setError("");
 
-      const [ordersRes, ridersRes, storesRes] = await Promise.all([
-        api.get("/orders"),
-        api.get("/riders"),
-        api.get("/stores")
-      ]);
+      // Rider: fetch only their own assigned orders
+      if (isRider) {
+        const response = await api.get("/riders/my-orders");
+        setOrders(response.data.orders || []);
+        return;
+      }
 
-      setOrders(ordersRes.data.orders || []);
-      setRiders(ridersRes.data.riders || []);
-      setStores(storesRes.data.stores || []);
+      // Admin: fetch complete dashboard data
+      if (isAdmin) {
+        const [ordersRes, ridersRes, storesRes] = await Promise.all([
+          api.get("/orders"),
+          api.get("/riders"),
+          api.get("/stores")
+        ]);
+
+        setOrders(ordersRes.data.orders || []);
+        setRiders(ridersRes.data.riders || []);
+        setStores(storesRes.data.stores || []);
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -123,20 +136,24 @@ function Dashboard() {
             Live Map
           </Link>
 
-          <div className="nav-item">
-            <ShoppingBag size={19} />
-            Orders
-          </div>
+          {isAdmin && (
+            <>
+              <div className="nav-item">
+                <ShoppingBag size={19} />
+                Orders
+              </div>
 
-          <div className="nav-item">
-            <Bike size={19} />
-            Riders
-          </div>
+              <div className="nav-item">
+                <Bike size={19} />
+                Riders
+              </div>
 
-          <div className="nav-item">
-            <Store size={19} />
-            Stores
-          </div>
+              <div className="nav-item">
+                <Store size={19} />
+                Stores
+              </div>
+            </>
+          )}
         </nav>
 
         <button className="logout-button" onClick={handleLogout}>
@@ -148,18 +165,20 @@ function Dashboard() {
       <main className="dashboard-main">
         <header className="dashboard-header">
           <div>
-            <h1>Dashboard</h1>
-            <p>Welcome back, {user.name || "Admin"}</p>
+            <h1>{isRider ? "Rider Dashboard" : "Admin Dashboard"}</h1>
+            <p>Welcome back, {user.name || "User"}</p>
           </div>
 
           <div className="dashboard-header-actions">
-            <button
-              className="create-order-button"
-              onClick={() => navigate("/create-order")}
-            >
-              <PlusCircle size={18} />
-              Create Order
-            </button>
+            {isAdmin && (
+              <button
+                className="create-order-button"
+                onClick={() => navigate("/create-order")}
+              >
+                <PlusCircle size={18} />
+                Create Order
+              </button>
+            )}
 
             <button
               className="refresh-button"
@@ -174,61 +193,74 @@ function Dashboard() {
         {error && <div className="error-message">{error}</div>}
         {success && <div className="success-message">{success}</div>}
 
-        <section className="stats-grid">
-          <div className="stat-card">
-            <div className="stat-icon blue">
-              <ShoppingBag />
+        {isAdmin && (
+          <section className="stats-grid">
+            <div className="stat-card">
+              <div className="stat-icon blue">
+                <ShoppingBag />
+              </div>
+              <div>
+                <p>Total Orders</p>
+                <h2>{loading ? "..." : orders.length}</h2>
+              </div>
             </div>
-            <div>
-              <p>Total Orders</p>
-              <h2>{loading ? "..." : orders.length}</h2>
-            </div>
-          </div>
 
-          <div className="stat-card">
-            <div className="stat-icon orange">
-              <ShoppingBag />
+            <div className="stat-card">
+              <div className="stat-icon orange">
+                <ShoppingBag />
+              </div>
+              <div>
+                <p>Pending Orders</p>
+                <h2>{loading ? "..." : placedOrders}</h2>
+              </div>
             </div>
-            <div>
-              <p>Pending Orders</p>
-              <h2>{loading ? "..." : placedOrders}</h2>
-            </div>
-          </div>
 
-          <div className="stat-card">
-            <div className="stat-icon green">
-              <Bike />
+            <div className="stat-card">
+              <div className="stat-icon green">
+                <Bike />
+              </div>
+              <div>
+                <p>Assigned Orders</p>
+                <h2>{loading ? "..." : assignedOrders}</h2>
+              </div>
             </div>
-            <div>
-              <p>Assigned Orders</p>
-              <h2>{loading ? "..." : assignedOrders}</h2>
-            </div>
-          </div>
 
-          <div className="stat-card">
-            <div className="stat-icon purple">
-              <Bike />
+            <div className="stat-card">
+              <div className="stat-icon purple">
+                <Bike />
+              </div>
+              <div>
+                <p>Available Riders</p>
+                <h2>{loading ? "..." : availableRiders}</h2>
+              </div>
             </div>
-            <div>
-              <p>Available Riders</p>
-              <h2>{loading ? "..." : availableRiders}</h2>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section className="orders-section">
           <div className="section-heading">
             <div>
-              <h2>Recent Orders</h2>
-              <p>Latest delivery orders and their status</p>
+              <h2>{isRider ? "My Assigned Orders" : "Recent Orders"}</h2>
+              <p>
+                {isRider
+                  ? "Orders assigned to your rider account"
+                  : "Latest delivery orders and their status"}
+              </p>
             </div>
-            <span className="order-count">{orders.length} Orders</span>
+
+            <span className="order-count">
+              {orders.length} Orders
+            </span>
           </div>
 
           {loading ? (
             <p className="empty-message">Loading orders...</p>
           ) : orders.length === 0 ? (
-            <p className="empty-message">No orders found.</p>
+            <p className="empty-message">
+              {isRider
+                ? "No orders assigned to you yet."
+                : "No orders found."}
+            </p>
           ) : (
             <div className="table-wrapper">
               <table>
@@ -237,10 +269,15 @@ function Dashboard() {
                     <th>Order ID</th>
                     <th>Customer</th>
                     <th>Store</th>
-                    <th>Rider</th>
+
+                    {isAdmin && <th>Rider</th>}
+
                     <th>Amount</th>
                     <th>Status</th>
-                    <th>Action</th>
+
+                    {isRider && <th>Delivery Address</th>}
+
+                    {isAdmin && <th>Action</th>}
                   </tr>
                 </thead>
 
@@ -250,33 +287,48 @@ function Dashboard() {
                       <td>#{order.id}</td>
                       <td>{order.customer_name}</td>
                       <td>{order.store_name}</td>
-                      <td>{order.rider_name || "Not assigned"}</td>
+
+                      {isAdmin && (
+                        <td>{order.rider_name || "Not assigned"}</td>
+                      )}
+
                       <td>₹{Number(order.amount).toFixed(2)}</td>
+
                       <td>
                         <span className={`status-badge ${order.status}`}>
                           {order.status.replaceAll("_", " ")}
                         </span>
                       </td>
-                      <td>
-                        {order.status === "placed" ? (
-                          <button
-                            className="accept-order-button"
-                            onClick={() => handleAcceptOrder(order.id)}
-                            disabled={acceptingId !== null}
-                          >
-                            <CheckCircle size={16} />
-                            {acceptingId === order.id
-                              ? "Assigning..."
-                              : "Accept"}
-                          </button>
-                        ) : (
-                          <span className="action-completed">
-                            {order.status === "cancelled"
-                              ? "Cancelled"
-                              : "—"}
-                          </span>
-                        )}
-                      </td>
+
+                      {isRider && (
+                        <td>
+                          <MapPin size={15} />
+                          {order.customer_address}
+                        </td>
+                      )}
+
+                      {isAdmin && (
+                        <td>
+                          {order.status === "placed" ? (
+                            <button
+                              className="accept-order-button"
+                              onClick={() => handleAcceptOrder(order.id)}
+                              disabled={acceptingId !== null}
+                            >
+                              <CheckCircle size={16} />
+                              {acceptingId === order.id
+                                ? "Assigning..."
+                                : "Accept"}
+                            </button>
+                          ) : (
+                            <span className="action-completed">
+                              {order.status === "cancelled"
+                                ? "Cancelled"
+                                : "—"}
+                            </span>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

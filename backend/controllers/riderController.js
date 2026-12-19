@@ -41,6 +41,51 @@ const getAllRiders = async (req, res) => {
   }
 };
 
+
+// GET orders assigned to the logged-in rider
+const getMyOrders = async (req, res) => {
+  try {
+    const riderId = req.user.userId;
+
+    const result = await pool.query(
+      `SELECT
+         o.id,
+         o.amount,
+         o.status,
+         o.created_at,
+         c.name AS customer_name,
+         c.address AS customer_address,
+         c.latitude AS customer_latitude,
+         c.longitude AS customer_longitude,
+         s.name AS store_name,
+         s.address AS store_address,
+         s.latitude AS store_latitude,
+         s.longitude AS store_longitude
+       FROM orders o
+       JOIN customers c ON c.id = o.customer_id
+       JOIN stores s ON s.id = o.store_id
+       WHERE o.rider_id = $1
+       ORDER BY o.created_at DESC`,
+      [riderId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      count: result.rows.length,
+      orders: result.rows
+    });
+
+  } catch (error) {
+    console.error("Get rider orders error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve rider orders"
+    });
+  }
+};
+
+
 // UPDATE rider availability
 const updateRiderAvailability = async (req, res) => {
   try {
@@ -94,5 +139,6 @@ const updateRiderAvailability = async (req, res) => {
 
 module.exports = {
   getAllRiders,
+  getMyOrders,
   updateRiderAvailability
 };

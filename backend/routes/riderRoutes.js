@@ -4,6 +4,7 @@ const router = express.Router();
 
 const {
   getAllRiders,
+  getMyOrders,
   updateRiderAvailability
 } = require("../controllers/riderController");
 
@@ -18,6 +19,14 @@ router.get(
   authenticateToken,
   authorizeRoles("admin"),
   getAllRiders
+);
+
+// Rider can view their own assigned orders
+router.get(
+  "/my-orders",
+  authenticateToken,
+  authorizeRoles("rider"),
+  getMyOrders
 );
 
 router.patch(

@@ -2,24 +2,26 @@
 const { Pool } = require("pg");
 require("dotenv").config();
 
-const pool = new Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: Number(process.env.DB_PORT),
+const isProduction = process.env.NODE_ENV === "production";
 
-    // Enable SSL for hosted PostgreSQL
-    ssl: process.env.NODE_ENV === "production"
+const pool = new Pool({
+    ...(process.env.DATABASE_URL
+        ? { connectionString: process.env.DATABASE_URL }
+        : {
+            user: process.env.DB_USER,
+            host: process.env.DB_HOST,
+            database: process.env.DB_NAME,
+            password: process.env.DB_PASSWORD,
+            port: Number(process.env.DB_PORT),
+        }),
+
+    ssl: isProduction
         ? { rejectUnauthorized: false }
         : false,
 });
 
 pool.on("connect", () => {
     console.log("Connected to PostgreSQL");
-    pool.query("SELECT current_database(), current_schema(), to_regclass('public.orders')")
-    .then(result => console.log("DATABASE CHECK:", result.rows[0]))
-    .catch(err => console.error("DATABASE CHECK ERROR:", err));
 });
 
 pool.on("error", (err) => {
