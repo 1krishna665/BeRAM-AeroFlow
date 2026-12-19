@@ -17,6 +17,9 @@ const pool = new Pool({
 
 pool.on("connect", () => {
     console.log("Connected to PostgreSQL");
+    pool.query("SELECT current_database(), current_schema(), to_regclass('public.orders')")
+    .then(result => console.log("DATABASE CHECK:", result.rows[0]))
+    .catch(err => console.error("DATABASE CHECK ERROR:", err));
 });
 
 pool.on("error", (err) => {
