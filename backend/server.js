@@ -10,6 +10,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const pool = require("./config/db");
+const { startRiderMovement } = require("./services/riderMovementService");
 
 const app = express();
 
@@ -69,4 +70,7 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
     console.log(`BeRAM AeroFlow server running on port ${PORT}`);
+
+    // Start server-side rider movement simulation
+    startRiderMovement();
 });

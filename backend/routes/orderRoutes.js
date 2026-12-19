@@ -4,7 +4,8 @@ const router = express.Router();
 
 const {
   getAllOrders,
-  createOrder
+  createOrder,
+  acceptOrder
 } = require("../controllers/orderController");
 
 const {
@@ -15,5 +16,6 @@ const {
 // Admin-only routes
 router.get("/", authenticateToken, authorizeRoles("admin"), getAllOrders);
 router.post("/", authenticateToken, authorizeRoles("admin"), createOrder);
+router.patch("/:id/accept", authenticateToken, authorizeRoles("admin"), acceptOrder);
 
 module.exports = router;
