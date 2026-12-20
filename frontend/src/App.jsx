@@ -5,25 +5,22 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import MapView from "./pages/MapView";
 import CreateOrder from "./pages/CreateOrder";
+import Management from "./pages/Management";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Admin Login */}
         <Route path="/" element={<Login />} />
-
-        {/* Admin Dashboard */}
         <Route path="/dashboard" element={<Dashboard />} />
-
-        {/* Live Delivery Map */}
         <Route path="/map" element={<MapView />} />
+        <Route path="/create-order" element={<CreateOrder />} />
 
-        {/* Redirect unknown routes */}
+        <Route path="/orders" element={<Management />} />
+        <Route path="/riders" element={<Management />} />
+        <Route path="/stores" element={<Management />} />
+
         <Route path="*" element={<Navigate to="/" />} />
-
-        {/* Create Order */}
-        <Route path="/create-order" element={<CreateOrder />} />  
       </Routes>
     </BrowserRouter>
   );

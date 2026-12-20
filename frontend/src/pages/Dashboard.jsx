@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -17,6 +17,7 @@ import api from "../services/api";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [orders, setOrders] = useState([]);
   const [riders, setRiders] = useState([]);
@@ -34,14 +35,12 @@ function Dashboard() {
     try {
       setError("");
 
-      // Rider: fetch only their own assigned orders
       if (isRider) {
         const response = await api.get("/riders/my-orders");
         setOrders(response.data.orders || []);
         return;
       }
 
-      // Admin: fetch complete dashboard data
       if (isAdmin) {
         const [ordersRes, ridersRes, storesRes] = await Promise.all([
           api.get("/orders"),
@@ -126,32 +125,57 @@ function Dashboard() {
         </div>
 
         <nav>
-          <Link to="/dashboard" className="nav-item active">
+          <Link
+            to="/dashboard"
+            className={`nav-item ${
+              location.pathname === "/dashboard" ? "active" : ""
+            }`}
+          >
             <LayoutDashboard size={19} />
             Dashboard
           </Link>
 
-          <Link to="/map" className="nav-item">
+          <Link
+            to="/map"
+            className={`nav-item ${
+              location.pathname === "/map" ? "active" : ""
+            }`}
+          >
             <Map size={19} />
             Live Map
           </Link>
 
           {isAdmin && (
             <>
-              <div className="nav-item">
+              <Link
+                to="/orders"
+                className={`nav-item ${
+                  location.pathname === "/orders" ? "active" : ""
+                }`}
+              >
                 <ShoppingBag size={19} />
                 Orders
-              </div>
+              </Link>
 
-              <div className="nav-item">
+              <Link
+                to="/riders"
+                className={`nav-item ${
+                  location.pathname === "/riders" ? "active" : ""
+                }`}
+              >
                 <Bike size={19} />
                 Riders
-              </div>
+              </Link>
 
-              <div className="nav-item">
+              <Link
+                to="/stores"
+                className={`nav-item ${
+                  location.pathname === "/stores" ? "active" : ""
+                }`}
+              >
                 <Store size={19} />
                 Stores
-              </div>
+              </Link>
             </>
           )}
         </nav>
