@@ -1,7 +1,7 @@
 
 const pool = require("../config/db");
 
-
+// GET all riders with their latest locations
 const getAllRiders = async (req, res) => {
   try {
     const result = await pool.query(
@@ -15,7 +15,11 @@ const getAllRiders = async (req, res) => {
          rl.recorded_at
        FROM users u
        LEFT JOIN LATERAL (
-         SELECT latitude, longitude, recorded_at
+         SELECT
+           id,
+           latitude,
+           longitude,
+           recorded_at
          FROM rider_locations
          WHERE rider_id = u.id
          ORDER BY id DESC
@@ -40,7 +44,6 @@ const getAllRiders = async (req, res) => {
     });
   }
 };
-
 
 
 // GET orders assigned to the logged-in rider
@@ -137,6 +140,7 @@ const updateRiderAvailability = async (req, res) => {
     });
   }
 };
+
 
 module.exports = {
   getAllRiders,
