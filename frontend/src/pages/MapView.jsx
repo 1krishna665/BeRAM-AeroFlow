@@ -39,9 +39,9 @@ const createMapIcon = (letter, color) =>
     popupAnchor: [0, -19]
   });
 
-const riderIcon = createMapIcon("R", "#2563eb");
-const storeIcon = createMapIcon("S", "#16a34a");
-const customerIcon = createMapIcon("C", "#dc2626");
+const riderIcon = createMapIcon("🏍️", "#2563eb");
+const storeIcon = createMapIcon("🏬", "#16a34a");
+const customerIcon = createMapIcon("📍", "#dc2626");
 
 // Separate markers that have identical coordinates
 const separateOverlappingMarkers = (riders, stores, customers) => {
