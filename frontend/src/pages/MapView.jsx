@@ -12,28 +12,21 @@ import api from "../services/api";
 
 delete L.Icon.Default.prototype._getIconUrl;
 
-// Create custom map icons
-const createMapIcon = (letter, color) =>
+const createMapIcon = (emoji, color) =>
   L.divIcon({
     className: "custom-map-marker",
-    html: `
-      <div style="
-        background: ${color};
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        font-weight: bold;
-        color: white;
-        border: 3px solid white;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-      ">
-        ${letter}
-      </div>
-    `,
+    html: `<div style="
+      background:${color};
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      border:3px solid white;
+      box-shadow:0 2px 6px rgba(0,0,0,0.4);
+    ">${emoji}</div>`,
     iconSize: [38, 38],
     iconAnchor: [19, 19],
     popupAnchor: [0, -19]
@@ -43,7 +36,6 @@ const riderIcon = createMapIcon("🏍️", "#2563eb");
 const storeIcon = createMapIcon("🏬", "#16a34a");
 const customerIcon = createMapIcon("📍", "#dc2626");
 
-// Separate markers that have identical coordinates
 const separateOverlappingMarkers = (riders, stores, customers) => {
   const all = [
     ...riders.map(item => ({ ...item, type: "rider" })),
@@ -55,11 +47,7 @@ const separateOverlappingMarkers = (riders, stores, customers) => {
 
   all.forEach(item => {
     const key = `${Number(item.latitude).toFixed(6)},${Number(item.longitude).toFixed(6)}`;
-
-    if (!groups[key]) {
-      groups[key] = [];
-    }
-
+    if (!groups[key]) groups[key] = [];
     groups[key].push(item);
   });
 
@@ -68,21 +56,13 @@ const separateOverlappingMarkers = (riders, stores, customers) => {
   Object.values(groups).forEach(group => {
     group.forEach((item, index) => {
       const angle = (2 * Math.PI * index) / group.length;
-
-      // Small visual offset only; database coordinates remain unchanged
       const radius = group.length > 1 ? 0.00025 : 0;
 
-      const latitude =
-        Number(item.latitude) + radius * Math.cos(angle);
-
-      const longitude =
-        Number(item.longitude) +
-        (radius * Math.sin(angle)) /
-          Math.cos(Number(item.latitude) * Math.PI / 180);
-
       positions[`${item.type}-${item.id}`] = [
-        latitude,
-        longitude
+        Number(item.latitude) + radius * Math.cos(angle),
+        Number(item.longitude) +
+          (radius * Math.sin(angle)) /
+            Math.cos(Number(item.latitude) * Math.PI / 180)
       ];
     });
   });
@@ -96,11 +76,10 @@ function MapView() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   const fetchLocations = async () => {
     try {
-      setError("");
-
       const [ridersRes, storesRes, customersRes] = await Promise.all([
         api.get("/riders"),
         api.get("/stores"),
@@ -110,6 +89,8 @@ function MapView() {
       setRiders(ridersRes.data.riders || []);
       setStores(storesRes.data.stores || []);
       setCustomers(customersRes.data.customers || []);
+      setLastUpdated(new Date());
+      setError("");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -123,27 +104,21 @@ function MapView() {
   useEffect(() => {
     fetchLocations();
 
-    const interval = setInterval(fetchLocations, 5000);
+    const interval = setInterval(fetchLocations, 1000);
 
     return () => clearInterval(interval);
   }, []);
 
   const validRiders = riders.filter(
-    rider =>
-      rider.latitude != null &&
-      rider.longitude != null
+    r => r.latitude != null && r.longitude != null
   );
 
   const validStores = stores.filter(
-    store =>
-      store.latitude != null &&
-      store.longitude != null
+    s => s.latitude != null && s.longitude != null
   );
 
   const validCustomers = customers.filter(
-    customer =>
-      customer.latitude != null &&
-      customer.longitude != null
+    c => c.latitude != null && c.longitude != null
   );
 
   const separatedPositions = separateOverlappingMarkers(
@@ -158,6 +133,11 @@ function MapView() {
         <div>
           <h1>Live Delivery Map</h1>
           <p>Monitor stores, customers and rider locations</p>
+          {lastUpdated && (
+            <small>
+              Last updated: {lastUpdated.toLocaleTimeString()}
+            </small>
+          )}
         </div>
 
         <button className="refresh-button" onClick={fetchLocations}>
@@ -216,28 +196,30 @@ function MapView() {
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
 
-              {/* Rider markers */}
-              {validRiders.map(rider => (
-                <Marker
-                  key={`rider-${rider.id}`}
-                  position={separatedPositions[`rider-${rider.id}`]}
-                  icon={riderIcon}
-                  zIndexOffset={1000}
-                >
-                  <Popup>
-                    <strong>{rider.name}</strong>
-                    <br />
-                    Rider ID: {rider.id}
-                    <br />
-                    Status: {rider.is_available ? "Available" : "Busy"}
-                    <br />
-                    Location: {Number(rider.latitude).toFixed(4)},{" "}
-                    {Number(rider.longitude).toFixed(4)}
-                  </Popup>
-                </Marker>
-              ))}
+              {validRiders.map(rider => {
+                const position = separatedPositions[`rider-${rider.id}`];
 
-              {/* Store markers */}
+                return (
+                  <Marker
+                    key={`rider-${rider.id}`}
+                    position={position}
+                    icon={riderIcon}
+                    zIndexOffset={1000}
+                  >
+                    <Popup>
+                      <strong>{rider.name}</strong>
+                      <br />
+                      Rider ID: {rider.id}
+                      <br />
+                      Status: {rider.is_available ? "Available" : "Busy"}
+                      <br />
+                      Location: {Number(rider.latitude).toFixed(5)},{" "}
+                      {Number(rider.longitude).toFixed(5)}
+                    </Popup>
+                  </Marker>
+                );
+              })}
+
               {validStores.map(store => (
                 <Marker
                   key={`store-${store.id}`}
@@ -255,7 +237,6 @@ function MapView() {
                 </Marker>
               ))}
 
-              {/* Customer markers */}
               {validCustomers.map(customer => (
                 <Marker
                   key={`customer-${customer.id}`}
