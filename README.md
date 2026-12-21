@@ -30,6 +30,17 @@ The platform enables administrators to manage customers, stores, delivery orders
 - **Customer Management:** Maintain customer information.
 - **Rider Management:** Monitor rider availability and assigned deliveries.
 
+## 🔐 Demo Login Credentials
+
+Use the following demo accounts to explore the application:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `YOUR_ADMIN_EMAIL` | `YOUR_ADMIN_PASSWORD` |
+| Rider | `YOUR_RIDER_EMAIL` | `YOUR_RIDER_PASSWORD` |
+
+**Note:** These credentials are provided only for project demonstration and evaluation.
+
 ## 🛠️ Technology Stack
 
 | Category | Technologies |
