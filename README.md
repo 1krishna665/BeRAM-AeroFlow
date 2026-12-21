@@ -36,8 +36,8 @@ Use the following demo accounts to explore the application:
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `YOUR_ADMIN_EMAIL` | `YOUR_ADMIN_PASSWORD` |
-| Rider | `YOUR_RIDER_EMAIL` | `YOUR_RIDER_PASSWORD` |
+| Admin |admin@beram.com | Admin@123 |
+| Rider | rider01@beram.com | Rider@123 |
 
 **Note:** These credentials are provided only for project demonstration and evaluation.
 
