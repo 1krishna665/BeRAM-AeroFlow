@@ -6,7 +6,7 @@ A full-stack delivery management platform designed to streamline order processin
 
 - **Live Website:** https://beram-aeroflow-frontend.onrender.com
 - **Backend API:** https://beram-aeroflow.onrender.com
-- **Project Demo Video:** [▶ Watch BeRAM AeroFlow Demonstration]([PASTE_GOOGLE_DRIVE_LINK_HERE](https://drive.google.com/file/d/1Yw5mJVYNrxC1Mv1OH2PqHe-vrLRUnN5I/view?usp=sharing))
+- **Project Demo Video:** [▶ Watch BeRAM AeroFlow Demonstration]([https://drive.google.com/file/d/1Yw5mJVYNrxC1Mv1OH2PqHe-vrLRUnN5I/view?usp=sharing])
 
 ## 📌 Project Overview
 
